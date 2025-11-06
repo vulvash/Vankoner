@@ -12,13 +12,46 @@ namespace Netologia.Systems
 		
 		[SerializeField, Min(0.01f)]
 		private float _hitDistance = 0.3f;
-		
-		public void ManualUpdate()
-		{
-			//todo Netologia homework 
-		}
 
-		public void OnDespawnUnit(int unitID)
+        public void ManualUpdate()
+        {
+            foreach (var pool in this)
+            {
+                foreach (var projectile in pool)
+                {
+                    // Двигаем снаряд к цели
+                    var direction = (projectile.TargetPosition - projectile.transform.position).normalized;
+                    projectile.transform.position += direction * (projectile.MoveSpeed * TimeManager.DeltaTime);
+
+                    // Проверяем достиг ли цели
+                    var distance = Vector3.SqrMagnitude(projectile.transform.position - projectile.TargetPosition);
+                    if (distance <= _hitDistance)
+                    {
+                        // Наносим урон если цель еще жива
+                        projectile.DealDamage();
+
+                        // Создаем эффект попадания
+                        if (projectile.HasEffect)
+                        {
+                            var effect = _effects[projectile.HitEffect].Get;
+                            effect.transform.position = projectile.transform.position;
+                            effect.Play();
+                        }
+
+                        // Проигрываем звук
+                        if (projectile.HasSound)
+                        {
+                            AudioManager.PlayHit(projectile.HitSound);
+                        }
+
+                        // Возвращаем снаряд в пул
+                        pool.ReturnElement(projectile.ID);
+                    }
+                }
+            }
+        }
+
+        public void OnDespawnUnit(int unitID)
 		{
 			foreach (var pool in this)
 				foreach (var projectile in pool)

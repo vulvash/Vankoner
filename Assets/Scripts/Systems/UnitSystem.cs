@@ -40,12 +40,45 @@ namespace Netologia.Systems
 			return target;
 		}
 
-		public void ManualUpdate()
-		{
-			//todo Netologia homework 
-		}
+        public void ManualUpdate()
+        {
+            foreach (var pair in this)
+            {
+                foreach (var unit in pair)
+                {
+                    // Обновляем визуал
+                    if (unit.Visual != null)
+                        unit.Visual.ManualUpdate(TimeManager.DeltaTime);
 
-		private void DespawnUnit(Unit unit, in Vector3 position)
+                    // Двигаем юнита по пути
+                    if (unit.PathIndex < _path.Length - 1)
+                    {
+                        var targetPos = _path[unit.PathIndex + 1];
+                        var direction = (targetPos - unit.transform.position).normalized;
+                        unit.transform.position += direction * (unit.MoveSpeed * TimeManager.DeltaTime);
+
+                        // Проверяем достиг ли точки пути
+                        if (Vector3.SqrMagnitude(unit.transform.position - targetPos) <= _arrivalDistance)
+                        {
+                            unit.PathIndex++;
+                        }
+                    }
+
+                    // Проверяем эффекты
+                    unit.TryRemoveEffect(TimeManager.Time, ElementalType.Fire);
+                    unit.TryRemoveEffect(TimeManager.Time, ElementalType.Ice);
+
+                    // Проверяем умер ли юнит
+                    if (unit.CurrentHealth <= 0 || unit.PathIndex >= _path.Length - 1)
+                    {
+                        DespawnUnit(unit, unit.transform.position);
+                        OnDespawnUnitHandler?.Invoke(unit.ID);
+                    }
+                }
+            }
+        }
+
+        private void DespawnUnit(Unit unit, in Vector3 position)
 		{
 			//Create HitEffect
 			if (unit.HasEffect)

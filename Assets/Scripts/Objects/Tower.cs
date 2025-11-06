@@ -123,5 +123,10 @@ namespace Netologia.TowerDefence
 			Gizmos.color = Color.red;
 			Gizmos.DrawWireSphere(transform.position, Range);
 		}
-	}
+
+        internal void ManualUpdate()
+        {
+            throw new NotImplementedException();
+        }
+    }
 }
