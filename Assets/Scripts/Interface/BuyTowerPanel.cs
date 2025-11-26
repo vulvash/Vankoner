@@ -48,11 +48,11 @@ namespace Netologia.TowerDefence.Interface
 			_iceTowerButton.Button.onClick.RemoveListener(BuyIce);
 		}
 
-		private void BuyPhysic()
-			=> OnBuyTowerHandler?.Invoke(ElementalType.Physic);
-		private void BuyFire()
-			=> OnBuyTowerHandler?.Invoke(ElementalType.Fire);
-		private void BuyIce()
-			=> OnBuyTowerHandler?.Invoke(ElementalType.Ice);
-	}
+        private void BuyPhysic()
+                => OnBuyTowerHandler?.Invoke(ElementalType.Physic);
+        private void BuyFire()
+            => OnBuyTowerHandler?.Invoke(ElementalType.Fire);
+        private void BuyIce()
+            => OnBuyTowerHandler?.Invoke(ElementalType.Ice);
+    }
 }
